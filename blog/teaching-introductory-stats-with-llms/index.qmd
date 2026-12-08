@@ -1,0 +1,85 @@
+---
+title: "Teaching Introductory Stats with LLMs"
+author: "Ryan Briggs"
+date: "2026-12-08"
+---
+
+I recently finished teaching an introductory stats class for grad students in our Development Practice MA program. This course assumes no past math or stats background, though about 1/2 of the students had taken one stats course. It had 20 students and focused on statistical project evaluation via RCTs. I wanted students to be competent readers of this research. This course was entirely new, so part of my job last summer was deciding what I would teach and how I would assess everything. I decided to go very LLM forward, for reasons I will describe below. I mentioned [on social media](https://x.com/ryancbriggs/status/2128263582374625759?a=2yAGeL-dfiAnILoPNMQ&s=20) that I thought that this was a success and a number of people asked me to say more. So that's what I will do here. I'm trying to get this out quickly, so please forgive any rambling.
+
+## Starting points
+
+A few years ago, I would have taught this course by first teaching students basic tidyverse programming in R and then teaching statistics via simulation using Quarto notebooks. It would have taken us a few weeks to get through the programming, and then I would have been able to teach enough basic statistical and programme evaluation material to allow them to analyze a simple randomized controlled trial.
+
+I am fairly “AI pilled” and I don't think it makes sense to teach that way anymore. I don't want to teach students skills that I think the models can do well or will be able to do well within a few months. I would like to spend more of our time on places where students can be complementary to the models. This is easier said than done, but it led me to a few choices:
+
+1.  I would teach students to read R code, but not write it. They would only write code when it helped build skills around reading.
+
+2.  I would try to massively increase the ambition of what the students would accomplish in the course. I told them to imagine that they had a small army of CS grad students working for them, and then to act accordingly.
+
+3.  I would assess the students orally whenever possible. I really like that in oral exams I can ask follow-up questions and hear how students think things through. I also think being able to work with a model, understand what it is doing, and then speak about it clearly and persuasively is perhaps a skill that will survive for a while, because many people prefer listening to people over listening to machines.
+
+4.  I also decided that I would lean into using LLMs when designing and running the course. I gave myself the same advice that I gave the students. Would I teach differently if I had a small army of CS grad students? If the answer was yes, then I would try to do that thing with LLMs. It often worked.
+
+## Reading but not writing code
+
+This was the first year since I started teaching statistics where I did not teach students to write R code. Instead, I taught them to read R code, mainly the tidyverse and feols(). I gave them optional practice writing R because I thought that would help them get better at reading it, but I did not grade this. We worked through many examples of code in class and when they used LLMs they told the model to limit itself to the functions used in class, so they had a better chance of following what the model was doing. I tested their understanding of R via an oral midterm exam, which I will talk about later.
+
+I had LLMs help me make an “R Gym” with three Quarto notebooks that let students check their own answers as they went. These covered data wrangling, plotting with ggplot2, difference in means, and regression. I also gave them a tutor prompt that told the LLM to give them one hint at a time when they asked for help. Once the code worked, the model was supposed to ask the student to explain what the code did and what the result meant. They could also type EXAM MODE and the model would make them commit to an answer before helping them. I think this mostly worked.
+
+This felt like a bit of a leap of faith for me, but I cannot see how teaching these social science students to program is a good use of their time. Instead, I want them to understand what is going on and to feel empowered by LLMs. I'm sure that my implementation has rough edges, but I don't plan on returning to having undergrad or MA students program. I have complicated feelings about this, but I think it is the right call.
+
+## Expect more from students
+
+Aside from the oral midterm, my other large assessment was a group project. Groups worked with LLMs to reanalyze an economics paper that I had selected and then gave their best guess as to how the effect would transport to a new context. I selected two readings from the [“worm wars”](https://blogs.worldbank.org/en/impactevaluations/worm-wars-review-reanalysis-miguel-and-kremer-s-deworming-study) and had a few groups evaluate each reading. I selected the key specification for them, did a small amount of data cleaning, and created a data dictionary (with LLMs). The students then re-analyzed the data and looked at how the effect varied by gender. Then they predicted the effect size in a new context that I described to them. They also gave and defended a 90% prediction interval. I asked them to name three assumptions behind their prediction and the result that most made them doubt it. Different groups presented on the same reading, so we got to see different takes on the same article.
+
+I would never have dreamed to have these new students carry out this task in 1 semester before, but it mostly worked well. I kept returning to a metaphor of a horse and rider: students had to direct the horse (LLM) and not simply be carried off by it. This mostly succeeded, but I think I still could have guided them a bit better. I will say that I ended these presentations with a better understanding of the various papers in the "worm wars." I think it is beyond cool that they got to this point in a 12-week course when many started with no math since high school.
+
+## Oral assessment
+
+My two largest assessments were both oral. The stats midterm was worth 30% and the group presentation was worth 40%. As I said before, this is because I think one skill that might be complementary to LLMs is being able to direct them, understand what they’re doing, and speak persuasively about it. Oral exams let students practice these skills while also being hard to cheat on with LLMs, and so I used them heavily.
+
+For the oral midterm the student and I sat together and looked at the same screen. I used Codex to build a little webpage that drew questions at random from a list. They did 2 randomly drawn causal inference questions, then a medium difficulty R question, and then I chose an easy or hard R question based on how they did on the medium one. They had 3 minutes per question.
+
+Here’s one of the medium R questions. The data had one row per person who got a fundraising appeal. Some people were randomly offered a donation match (treatment = 1) and the rest weren’t (treatment = 0). The variable gave was 1 if the person donated and 0 otherwise. Here’s the code they saw:
+
+``` r
+charity |>
+  group_by(treatment) |>
+  summarise(proportion_donated = mean(gave))
+```
+
+I asked them to explain each step and then asked, “What will proportion_donated show? How many output rows will there be? What do the output rows represent?”
+
+What I wanted to hear was that you get two rows, one for the people offered a match and one for the control group. Since gave is either 0 or 1, its average in each group is the share of people who donated. To get the estimated effect of offering a match, you’d still have to take the difference between those two shares.
+
+I told them ahead of time that if they gave me a wrong answer, talked it through, and changed their mind, I’d grade the answer they got to. I liked being able to hear how they got there.
+
+While they were talking I furiously took notes on a grading sheet I’d had Codex make for me, and the app kept track of which questions each student saw. I booked 15 min per student, but in practice we were done in about 10. I really liked this approach and would for sure use it again.
+
+The main way that I evaluated the paper re-analysis and effect transportation assignment was via an oral presentation. Each group turned in a Quarto notebook with their code and core results the day before class. That notebook was mostly done with AI and was only worth 10% of their grade. They then presented their results for 15 min and this was followed by a 15 min Q&A. Non-presenting students had to do peer reviews of the presentations and so were incentivized to ask hard questions. I also tried hard to create a truth-seeking culture where asking hard questions wasn’t viewed negatively. I asked questions in the 15 min Q&A as well and a lot of their grade came from how they answered questions.
+
+I liked this. I think having multiple groups do the same reading was helpful because we saw variation in predictions across groups and got to see people explain and defend the choices they made in the analysis that led to these outcomes. For example, in the original [Worms](https://jstor.org/stable/3598853) reading, which 2 groups re-analyzed, it matters a lot how you handle spatial spillovers (especially the outer-most ones). Both groups discovered this and then both made different choices about how to handle it and defended their choices in class. It led to a very good, empirically-informed discussion.
+
+Next time I probably won’t do Worm Wars, but I plan to keep something like this.
+
+## Expecting more from myself
+
+I found lots of other opportunities to use LLMs in the course. For example:
+
+- I had an LLM create a checklist based on the course schedule, syllabus, and assessment documents so that students had a literal checklist of everything they had to do and when they should do it.
+
+- I had LLMs generate nice interactive html simulations to help teach bootstrapping and permutation tests
+
+- I used LLMs to trawl through dozens of readings before settling on Worm Wars readings for my final assessment
+
+- Most teaching weeks had a key theme (e.g. interaction terms and heterogeneity, IV and LATE) and came with a slideshow and a Quarto notebook that dug into a real econ article that used the method and showed students how to do it. I would have found this onerous to pull together without LLMs, but with them it was not so bad. For slides, the most useful thing was having the LLM run simulations and put the results in the slides. It was bad at visual design and writing so I still had to do a lot of that myself.
+
+## What I will change next time
+
+I will change a few things next time. The main thing is that I will add a written final exam worth about 20% of their grade that focuses on harder statistical topics. After the midterm, I felt attention drift (for example on spillovers or IV and LATE) and I think having a final test of this content would help.
+
+I think I would also spend a bit more time setting students up with whatever tool they want to use to work with an LLM. Most immediately got this, but some struggled silently for way too long and I think I could have fixed that by moving a bit slower at the start.
+
+I will not start teaching students how to write R again. I’m honestly unclear on how much I need to teach them to read it, but I’m not willing to let that go yet.
+
+I hope this is helpful to other professors. I have no idea how well this post will age, but if it ages very badly then you can consider it a time capsule from early in the singularity.
